@@ -1,0 +1,643 @@
+<!-- WALL·E GROK  -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>WALL·E GROK v11</title></head><body>
+<div id="walle-container">
+    <div id="walle">
+        <svg viewBox="0 0 120 165">
+            <g id="thruster">
+                <ellipse cx="40" cy="130" rx="14" ry="22" fill="#0ff" opacity="0.7"><animate attributeName="ry" values="22;30;22" dur="1.8s" repeatCount="indefinite"/></ellipse>
+                <ellipse cx="60" cy="134" rx="16" ry="26" fill="#0ff" opacity="0.6"><animate attributeName="ry" values="26;36;26" dur="2s" repeatCount="indefinite"/></ellipse>
+                <ellipse cx="80" cy="130" rx="14" ry="22" fill="#0ff" opacity="0.7"><animate attributeName="ry" values="22;30;22" dur="2.1s" repeatCount="indefinite"/></ellipse>
+            </g>
+            <rect x="25" y="45" width="70" height="70" rx="12" fill="#4a5568" stroke="#2d3748" stroke-width="4"/>
+            <rect x="30" y="20" width="60" height="35" rx="10" fill="#718096" stroke="#2d3748" stroke-width="3"/>
+            <circle cx="45" cy="35" r="13" fill="#1a202c"/>
+            <circle cx="75" cy="35" r="13" fill="#1a202c"/>
+            <circle class="pupil" cx="48" cy="33" r="7" fill="#fff"/>
+            <circle class="pupil" cx="78" cy="33" r="7" fill="#fff"/>
+            <rect class="eyelid" x="32" y="22" width="26" height="20" rx="10" fill="#718096" opacity="0"/>
+            <rect class="eyelid" x="62" y="22" width="26" height="20" rx="10" fill="#718096" opacity="0"/>
+            <rect x="10" y="65" width="18" height="40" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="3"/>
+            <rect x="102" y="65" width="18" height="40" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="3"/>
+            <ellipse cx="60" cy="118" rx="50" ry="12" fill="#2d3748"/>
+            <line x1="60" y1="20" x2="60" y2="8" stroke="#2d3748" stroke-width="5"/>
+            <circle cx="60" cy="5" r="6" fill="#ffb300"/>
+        </svg>
+        <div id="speech-bubble"><div id="bubble-text">beep!</div></div>
+    </div>
+</div>
+
+<style>
+#walle-container{position:fixed;bottom:30px;right:-160px;z-index:99999;user-select:none;animation:a 1.4s ease-out .6s forwards,b .8s forwards}
+@keyframes a{to{right:170px}} @keyframes b{from{opacity:0}to{opacity:1}}
+#walle{width:105px;cursor:pointer;animation:float 5s infinite ease-in-out 2s}
+#walle:hover{transform:scale(1.15)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.pupil{transition:transform .6s ease}
+.eyelid{animation:blink 6s infinite}
+@keyframes blink{0%,93%,100%{opacity:0}95%{opacity:1}}
+#speech-bubble{position:absolute;bottom:140px;left:50%;transform:translateX(-50%);background:#fff;border:6px solid #000;border-radius:28px;padding:18px 24px;min-width:300px;max-width:460px;font:500 16px/1.5 system-ui;box-shadow:0 15px 40px rgba(0,0,0,.5);display:none;pointer-events:auto;z-index:999999}
+#speech-bubble:after{content:'';position:absolute;top:100%;left:50%;margin-left:-18px;border:18px solid transparent;border-top-color:#000}
+#speech-bubble:before{content:'';position:absolute;top:100%;left:50%;margin-left:-15px;border:15px solid transparent;border-top-color:#fff}
+.menu-btn{display:block;width:100%;padding:12px;margin:6px 0;background:#000;color:#fff;border-radius:12px;cursor:pointer;font:inherit;font-weight:600;transition:.2s}
+.menu-btn:hover{background:#333}
+#chat-log{max-height:340px;overflow-y:auto;margin:10px 0;padding:8px;background:#f9f9f9;border-radius:12px;border:2px solid #000}
+.chat-msg{margin:8px 0;padding:10px;border-radius:16px;background:#dbeafe;color:#1e40af}
+.chat-msg:nth-child(even){background:#fef3c7;color:#78350f}
+#bubble-text input,#bubble-text textarea{width:90%;padding:10px;margin:8px 0 0;font:inherit;border:2px solid #000;border-radius:8px}
+#dino-game canvas{border:4px solid #000;border-radius:12px;background:#fafafa;display:block;margin:10px auto}
+</style>
+
+<script>
+// ====================== WALL·E  v11 — FIXED ======================
+const c = document.getElementById('walle-container');
+const r = document.getElementById('walle');
+const b = document.getElementById('speech-bubble');
+const t = document.getElementById('bubble-text');
+let clickTimer = null;
+let bubbleTimeout = null;
+
+// Prevent MOTD from firing when clicking inside the bubble
+b.onclick = e => {
+    e.stopPropagation();
+    clearTimeout(clickTimer);
+};
+
+// Enhanced speak()
+function speak(html, persistent = false, duration = 8000) {
+    clearTimeout(bubbleTimeout);
+    t.innerHTML = html;
+    b.style.display = 'block';
+
+    if (!persistent) {
+        bubbleTimeout = setTimeout(() => {
+            b.style.display = 'none';
+        }, duration);
+    }
+}
+
+// Close bubble
+function closeBubble() {
+    clearTimeout(bubbleTimeout);
+    b.style.display = 'none';
+}
+
+// MOTD
+r.onclick = e => {
+    e.stopPropagation();
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => {
+        const motd = [
+"You’re doing great. Seriously.",
+"Beep boop. You are loved.",
+"Coffee status: critically low. Refuel advised.",
+"You’ve got this. I believe in you.",
+"High five from a tiny robot!",
+"Legend detected.",
+"You make spreadsheets look easy.",
+"Your focus today is chef’s kiss",
+"Keep being awesome. It suits you.",
+"Robot hug incoming…",
+"You’re the reason I have a favorite human.",
+"Unstoppable mode: activated.",
+"Your vibe today = 100%",
+"Plot twist: you’re amazing.",
+"You’re my favorite notification.",
+"Keep shining, superstar.",
+"Tiny robot, big admiration.",
+"You just leveled up in real life.",
+"Error 404: flaws not found.",
+"You’re crushing it. Quietly. Like a pro.",
+"The office is 1% better because you’re here.",
+"Beep boop. You rule.",
+"Your future self is already proud.",
+"You’re the main character today.",
+"Certified awesome human detected.",
+"I ran diagnostics. You’re perfect.",
+"You make Mondays slightly less evil.",
+"Sending virtual donuts your way",
+"You’re doing better than you think.",
+"Small robot, massive respect.",
+"Your energy = contagious (in a good way)",
+"You’re the upgrade this office needed.",
+"Keep being your brilliant self.",
+"You’re the reason I float higher today.",
+"Achievement unlocked: being awesome.",
+"You’ve got the magic touch today.",
+"I’d share my battery with you.",
+"You’re basically a superhero without the cape.",
+"Beep boop. Smile deployed.",
+"Your work ethic just broke my cute meter.",
+"You make adulting look easy.",
+"10/10 human. Would boop again.",
+"You’re the best part of my code.",
+"Tiny robot applause",
+"You’re the reason I learned to smile.",
+"Keep rocking it. Quietly legendary.",
+"You’re the MVP of today.",
+"I saved the best compliment for you.",
+"You’re doing amazing, sweetie.",
+"End of day summary: you nailed it."
+        			];
+        speak(motd[Math.floor(Math.random()*motd.length)]);
+    }, 300);
+};
+
+// Time
+r.ondblclick = e => {
+    e.stopPropagation();
+    clearTimeout(clickTimer);   // ← prevent MOTD from firing
+    const now = new Date();
+    speak(
+        `Time: ${now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}<br>` +
+        `Date: ${now.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}`
+    );
+};
+
+// Right-click menu
+r.oncontextmenu = e => {
+    e.preventDefault();
+	clearTimeout(clickTimer);   // ← prevent MOTD from firing
+    speak(`
+        <div style="text-align:center;font-weight:800;margin-bottom:8px">What can I do? 🤖</div>
+        <button class="menu-btn" onclick="startTimer()">Custom Timer</button>
+        <button class="menu-btn" onclick="openCalc()">Calculator</button>
+        <button class="menu-btn" onclick="openNotepad()">Notepad (auto-saved)</button>
+         <button class="menu-btn" onclick="openChat()">Hangana Chat</button>       
+        <button class="menu-btn" onclick="boredMode()">Bored? Play Dino!</button>
+        <!-- button class="menu-btn" onclick="toggleSystemTheme()">Toggle OS Dark/Light</button -->
+        <button class="menu-btn" onclick="closeBubble();c.style.display='none'">Hide WALL·E</button>
+        <button class="menu-btn" style="background:#e11d48" onclick="closeBubble()">Close Menu</button>
+    `, true);
+};
+
+// ===== TIMER =====
+let timerInterval = null;
+
+function startTimer() {
+    const mins = prompt("How many minutes?", "25") || "25";
+    const totalSecs = Math.max(1, parseInt(mins) * 60);
+    let secs = totalSecs;
+
+    speak(`
+        Timer: <span id="timer">${String(mins).padStart(2,'0')}:00</span><br>
+        <button class="menu-btn" onclick="stopTimer()" style="background:#e11d48;margin-top:12px">Stop Timer</button>
+    `, true);
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        secs--;
+        const m = String(Math.floor(secs/60)).padStart(2,'0');
+        const s = String(secs % 60).padStart(2,'0');
+        document.getElementById('timer').textContent = `${m}:${s}`;
+
+        if (secs <= 0) {
+            clearInterval(timerInterval);
+            celebration();
+            speak("TIME'S UP! Great job!", false, 12000);
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    closeBubble();
+}
+
+// ===== CALCULATOR =====
+document.addEventListener("keydown", function (e) {
+    const inp = document.getElementById("calc-input");
+    if (inp && document.activeElement === inp && e.key === "Enter") {
+        e.preventDefault();
+        calcEval();
+    }
+});
+
+function openCalc() {
+    speak(`
+        <input id="calc-input" placeholder="e.g. 15*8+23" autofocus>
+        <div style="margin-top:8px;font-weight:800" id="calc-result"></div>
+        <button class="menu-btn" onclick="calcEval()">Calculate</button>
+        <button class="menu-btn" style="background:#e11d48" onclick="closeBubble()">Close</button>
+    `, true);
+
+    setTimeout(() => document.getElementById('calc-input').focus(), 100);
+}
+
+function calcEval() {
+    const val = document.getElementById('calc-input').value;
+    try {
+        const result = eval(val.replace(/[^0-9+\-*/.()e ]/g,''));
+        document.getElementById('calc-result').textContent = "= " + result;
+    } catch {
+        document.getElementById('calc-result').textContent = "Invalid expression";
+    }
+}
+
+// ===== NOTEPAD =====
+function openNotepad() {
+    const saved = localStorage.getItem("wallePad") || "";
+    speak(`
+        <textarea id="pad" rows="8" placeholder="Your notes (auto-saved)">${saved}</textarea>
+        <button class="menu-btn" style="background:#16a34a" onclick="closeBubble()">Done</button>
+    `, true);
+
+    const pad = document.getElementById('pad');
+    pad.focus();
+    pad.oninput = () => localStorage.setItem("wallePad", pad.value);
+}
+
+// ===== DINO GAME =====
+function boredMode() {
+    speak(`<div id="dino-game"><canvas id="dino" width="400" height="160"></canvas>
+    <div style="text-align:center;margin:8px"><small>SPACE or click to jump</small></div></div>`, true);
+    setTimeout(initDino, 100);
+}
+
+function initDino() {
+    const canvas = document.getElementById("dino");
+    const ctx = canvas.getContext("2d");
+
+    const GROUND_Y = 135;   // LOWERED ground (was 130)
+    const DINO_WIDTH = 30;
+    const DINO_HEIGHT = 40;
+
+    let started = false;
+    let gameOver = false;
+
+    let dx = 50;
+    let dy = GROUND_Y - DINO_HEIGHT + 3;  // moved dino 3px DOWN
+
+    let vy = 0;
+    const gravity = 0.6;
+    const jumpPower = -11;
+
+    let cactusX = 400;
+    let speed = 5;
+    let score = 0;
+
+    let cloudX = 300;
+
+    // --- DRAW DINO ---
+    function drawDino() {
+        ctx.fillStyle = "#000";
+
+        // Body
+        ctx.beginPath();
+        ctx.roundRect(dx, dy, 28, 30, 5);
+        ctx.fill();
+
+        // Head
+        ctx.beginPath();
+        ctx.roundRect(dx + 18, dy - 20, 20, 20, 5);
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(dx + 32, dy - 12, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function drawCactus() {
+        ctx.fillStyle = "#047857";
+        const h = 40;
+
+        // Trunk
+        ctx.beginPath();
+        ctx.roundRect(cactusX, GROUND_Y - h, 16, h, 5);
+        ctx.fill();
+
+        // Left arm
+        ctx.beginPath();
+        ctx.roundRect(cactusX - 10, GROUND_Y - h + 15, 10, 18, 5);
+        ctx.fill();
+
+        // Right arm
+        ctx.beginPath();
+        ctx.roundRect(cactusX + 16, GROUND_Y - h + 8, 10, 18, 5);
+        ctx.fill();
+    }
+
+    function drawCloud() {
+        ctx.fillStyle = "#bbb";
+        ctx.beginPath();
+        ctx.arc(cloudX, 30, 12, 0, Math.PI * 2);
+        ctx.arc(cloudX + 15, 30, 10, 0, Math.PI * 2);
+        ctx.arc(cloudX + 30, 30, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        cloudX -= 0.25;
+        if (cloudX < -40) cloudX = 440;
+    }
+
+    function drawGround() {
+        ctx.fillStyle = "#444";
+        ctx.fillRect(0, GROUND_Y, 400, 2);
+
+        ctx.fillStyle = "#666";
+        ctx.fillRect(0, GROUND_Y + 4, 400, 1);
+    }
+
+    // ===== MAIN DRAW LOOP =====
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background & scenery
+        drawCloud();
+        drawGround();
+        drawDino();
+        drawCactus();
+
+        // Score
+        ctx.fillStyle = "#000";
+        ctx.font = "16px system-ui";
+        ctx.fillText("Score: " + score, 310, 20);
+
+        // WAITING FOR START
+        if (!started) {
+            ctx.font = "18px system-ui";
+            ctx.fillText("Press SPACE or CLICK to start", 60, 80);
+            requestAnimationFrame(draw);
+            return;
+        }
+
+        // GAME OVER
+        if (gameOver) {
+            ctx.fillText("GAME OVER - Close bubble", 80, 80);
+            return;
+        }
+
+        // === GAME RUNNING ===
+
+        // Move cactus
+        cactusX -= speed;
+        if (cactusX < -30) {
+            cactusX = 400 + Math.random() * 40;
+            score++;
+            speed += 0.1;
+        }
+
+        // Dino physics
+        dy += vy;
+        vy += gravity;
+
+        if (dy >= GROUND_Y - DINO_HEIGHT) {
+            dy = GROUND_Y - DINO_HEIGHT;
+            vy = 0;
+        }
+
+        // Collision
+        if (
+            cactusX < dx + DINO_WIDTH &&
+            cactusX + 16 > dx &&
+            dy + DINO_HEIGHT > GROUND_Y - 20
+        ) {
+            gameOver = true;
+        }
+
+        requestAnimationFrame(draw);
+    }
+
+    // ===== JUMP FUNCTION =====
+    function jump() {
+        if (!started) {
+            started = true;
+            return;
+        }
+        if (dy >= GROUND_Y - DINO_HEIGHT && !gameOver) {
+            vy = jumpPower;
+        }
+    }
+
+    // Controls
+    canvas.onclick = jump;
+    document.addEventListener("keydown", (e) => {
+        if (e.code === "Space") jump();
+    });
+
+    draw();
+}
+
+
+// ===== Celebration =====
+function celebration(){
+    r.style.animation = "float 0.4s infinite, spin 2s linear";
+    setTimeout(()=> r.style.animation = "float 5s infinite ease-in-out 2s", 3000);
+}
+
+// ===== Random eye movement =====
+const pupils = document.querySelectorAll('.pupil');
+setInterval(() => {
+    const offset = Math.sin(Date.now()/1500)*2.5;
+    pupils.forEach(p => p.style.transform =
+        `translate(${offset}px, ${Math.cos(Date.now()/1800)*1}px)`
+    );
+}, 60);
+
+// ===== Welcome =====
+setTimeout(() => speak(`
+    <div style="text-align:center;line-height:1.8;font-size:15px">
+        <b>beep boop! I'm WALL·E</b>
+        <br>Left Click → Say something nice
+        <br>Double Click → What time is it?
+        <br>Right Click → Open menu
+        <br>
+        <br>
+        <small>Drag me anywhere</small>
+    </div>
+`), 1500);
+
+// Spin CSS
+const style=document.createElement('style');
+style.textContent=`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`;
+document.head.appendChild(style);
+
+// ===== Dragging =====
+let dragging=false,sx,sy;
+r.onmousedown=e=>{if(e.button===2)return;dragging=true;sx=e.clientX-c.offsetLeft;sy=e.clientY-c.offsetTop;c.style.transition='none';e.preventDefault();};
+document.onmousemove=e=>{if(dragging){c.style.left=(e.clientX-sx)+'px';c.style.top=(e.clientY-sy)+'px';c.style.right=c.style.bottom='auto';}};
+document.onmouseup=()=>{dragging=false;c.style.transition='';};
+
+// === GLOBAL CHAT — FINAL PERFECT VERSION ===
+let isAdmin = localStorage.getItem("walleAdmin") === "yes";
+
+// Admin toggle: Ctrl+Shift+Q
+document.addEventListener("keydown", e => {
+    if (e.ctrlKey && e.shiftKey && e.key === "Q") {
+        isAdmin = !isAdmin;
+        localStorage.setItem("walleAdmin", isAdmin ? "yes" : "no");
+        alert("Admin mode: " + (isAdmin ? "ON" : "OFF"));
+        if (document.getElementById('chat-log')) loadChat();
+    }
+});
+
+// Generate color from username
+function nameColor(name) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++)
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return `hsl(${hash % 360}, 70%, 50%)`;
+}
+
+// === OPEN CHAT ===
+async function openChat() {
+    let username = localStorage.getItem("walle_user") || "";
+
+    // First time: ask for name
+    if (!username || username === "null") {
+        speak(`
+            <div style="font-weight:800;margin-bottom:6px;text-align:center">
+                Welcome to WALL·E Chat!
+            </div>
+            <div style="margin-bottom:8px">What's your name?</div>
+            <input id="name-input" placeholder="Type your name" autofocus>
+            <button class="menu-btn" onclick="saveNameAndOpen()">Continue</button>
+        `, true);
+        setTimeout(() => document.getElementById("name-input")?.focus(), 150);
+        return;
+    }
+
+    // Normal chat view
+    speak(`
+        <div style="text-align:center;font-weight:800;margin-bottom:8px">Global WALL·E Chat</div>
+        <div style="font-size:12px;margin-bottom:6px;color:#777;text-align:center">
+            Logged in as <b style="color:${nameColor(username)}">${username}</b>
+            <span style="cursor:pointer;color:#666;font-size:11px;margin-left:4px"
+                  onclick="changeNamePrompt()">Change</span>
+        </div>
+        <div id="chat-log" style="height:260px;overflow-y:auto;margin-bottom:6px;background:#f9f9f9;padding:8px;border-radius:8px;">Loading...</div>
+        <input id="chat-input" placeholder="Type a message, press Enter" style="margin-top:8px">
+    `, true);
+
+    await loadChat();
+    document.getElementById("chat-input")?.focus();
+}
+
+// Save name from first prompt
+function saveNameAndOpen() {
+    let name = document.getElementById("name-input")?.value.trim();
+    if (!name) name = "Guest";
+    localStorage.setItem("walle_user", name);
+    openChat();
+}
+
+// Change name (clickable link)
+function changeNamePrompt() {
+    const current = localStorage.getItem("walle_user") || "Guest";
+    speak(`
+        <div style="font-weight:800;margin-bottom:6px;text-align:center">Change your name</div>
+        <input id="new-name" value="${current}" placeholder="New name" autofocus>
+        <button class="menu-btn" style="margin-top:8px" onclick="saveNewName()">Save</button>
+        <button class="menu-btn" style="background:#e11d48" onclick="openChat()">Cancel</button>
+    `, true);
+}
+function saveNewName() {
+    let name = document.getElementById("new-name")?.value.trim();
+    if (!name) name = "Guest";
+    localStorage.setItem("walle_user", name);
+    openChat();
+}
+
+// === LOAD CHAT ===
+async function loadChat() {
+    try {
+        const res = await fetch('data/get.php?t=' + Date.now(), { cache: "no-store" });
+        const csv = await res.text();
+        const lines = csv.trim().split('\n').slice(1).filter(l => l.trim());
+
+        const log = document.getElementById('chat-log');
+        if (!log) return;
+
+        if (lines.length === 0) {
+            log.innerHTML = '<i style="color:#888">No messages yet. Be the first!</i>';
+        } else {
+            log.innerHTML = lines.slice(-40).map((line, idx) => {
+                const m = line.match(/"([^"]*)","([^"]*)","([^"]*)"/);
+                if (!m) return "";
+                const [_, time, user, msg] = m;
+                const userColor = nameColor(user);
+                return `
+                    <div class="chat-msg" style="margin:6px 0;padding:8px;background:#fff;border-left:4px solid ${userColor};border-radius:6px">
+                        <small style="color:#666">${time}</small><br>
+                        <b style="color:${userColor}">${user}</b>: ${msg}
+                        ${isAdmin ? `
+                            <button onclick="deleteMsg(${idx})"
+                                style="float:right;background:#c00;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;margin-left:8px">
+                                ×
+                            </button>` : ""}
+                    </div>`;
+            }).join('');
+        }
+        log.scrollTop = log.scrollHeight;
+    } catch (e) {
+        const log = document.getElementById('chat-log');
+        if (log) log.innerHTML = '<i style="color:#c00">Connection error</i>';
+    }
+}
+
+// === SEND MESSAGE (your perfect version) ===
+async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    if (!input) return;
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    const username = localStorage.getItem("walle_user") || "Guest";
+    input.value = "Sending...";
+    input.disabled = true;
+
+    await fetch('data/post.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'msg=' + encodeURIComponent(msg) + '&user=' + encodeURIComponent(username)
+    });
+
+    input.value = "";
+    input.disabled = false;
+    input.focus();
+    loadChat();
+}
+
+// === DELETE MESSAGE (admin only) ===
+async function deleteMsg(index) {
+    if (!confirm("Delete this message?")) return;
+    await fetch('data/delete.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'index=' + index
+    });
+    loadChat();
+}
+
+// === ENTER TO SEND ===
+document.addEventListener('keydown', e => {
+    const inp = document.getElementById('chat-input');
+    if (e.key === 'Enter' && inp && document.activeElement === inp) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+// === AUTO REFRESH ===
+setInterval(() => {
+    if (document.getElementById('chat-log')) loadChat();
+}, 10000);
+
+
+// === 2. SYSTEM DARK / LIGHT MODE TOGGLE ===
+async function toggleSystemTheme() {
+    if (window.matchMedia('(prefers-color-scheme)').media !== 'not all') {
+        // Modern browsers
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.style.colorScheme = isDark ? 'light' : 'dark';
+        speak(isDark ? '☀️ Switched to Light mode!' : 'Switched to Dark mode!');
+    } else {
+        // Fallback for older browsers / Windows
+        speak('Opening system theme settings...');
+        setTimeout(() => alert('Your OS may not support direct toggle yet — go to Windows Settings → Personalization → Colors'), 500);
+    }
+}
+
+</script>
