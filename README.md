@@ -1,5 +1,5 @@
-Enter - walle, a small office helper inspired by clippy..
-The small robot is completely self contained int he files provided. 
+Enter - Walle, a small office helper inspired by clippy..
+The small robot is completely self contained in the files provided. 
 <img width="381" height="263" alt="image" src="https://github.com/user-attachments/assets/59915303-aff1-4128-b813-7400cc63e4d5" />
 
 Description:
