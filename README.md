@@ -9,6 +9,7 @@ Right click - popup menu
 Double click - tells you the time
 
 Drag him around the screen, right click and choose hide (until next reload).
+<img width="469" height="791" alt="image" src="https://github.com/user-attachments/assets/2362df20-2641-4024-9d2f-f57598b6026f" />
 
 Features include:
 Custom Timer - Set a count down timer (e.g. 5 min)
